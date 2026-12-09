@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { HomeAnnouncement, HomeSubtitle } from "./home-subtitle";
 import { PrimaryNavigation } from "./primary-navigation";
+import { SiteNotice } from "./site-notice";
 
 function AnnouncementBar() {
   return (
@@ -17,6 +18,7 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteNotice />
       <HomeAnnouncement>
         <AnnouncementBar />
       </HomeAnnouncement>

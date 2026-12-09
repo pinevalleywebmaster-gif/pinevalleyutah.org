@@ -65,6 +65,18 @@ h2 {
   background: white;
 }
 
+.site-notice {
+  padding-block: 0.75rem;
+  color: white;
+  background: var(--accent);
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+
+.site-notice p {
+  margin-block: 0;
+}
+
 .brand-wrap {
   width: min(100% - 2rem, var(--max-width));
   margin: auto;
