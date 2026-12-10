@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir, stat } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,7 @@ const fixedRoutes = [
   ["/fire-department", "out/fire-department/index.html"],
   ["/pvlad", "out/pvlad/index.html"],
   ["/overlay-zone", "out/overlay-zone/index.html"],
+  ["/community-resources", "out/community-resources/index.html"],
 ];
 const eventPhotoRoutes = getCommunityEvents().map(({ slug }) => [
   `/community-events/${slug}/photos`,
@@ -55,20 +56,6 @@ function links(html) {
     .map((match) => match[1].replace(/&amp;/g, "&"));
 }
 
-async function filesUnder(directory) {
-  let entries;
-  try {
-    entries = await readdir(directory, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === "ENOENT") return [];
-    throw error;
-  }
-  return (await Promise.all(entries.map((entry) => {
-    const child = path.join(directory, entry.name);
-    return entry.isDirectory() ? filesUnder(child) : entry.isFile() ? [child] : [];
-  }))).flat();
-}
-
 test("all public destinations remain represented", () => {
   assert.deepEqual([...routes.keys()], [
     "/",
@@ -79,6 +66,7 @@ test("all public destinations remain represented", () => {
     "/fire-department",
     "/pvlad",
     "/overlay-zone",
+    "/community-resources",
   ]);
 });
 
@@ -180,20 +168,13 @@ test("topic sections expose their matching downloadable documents", async () => 
   assert.doesNotMatch(events.html, /PDF document|document-preview-card/);
 });
 
-test("PVHAC documents are retained in the archive and excluded from the site", async () => {
-  const archivedFiles = await filesUnder(path.join(siteDirectory, "archive", "pvhac-documents"));
-  const archivedPdfs = archivedFiles.filter((file) => path.extname(file).toLocaleLowerCase() === ".pdf");
-  assert.ok(archivedPdfs.length > 0, "PVHAC PDFs should remain archived");
-  for (const archivedPdf of archivedPdfs) {
-    const details = await stat(archivedPdf);
-    assert.ok(details.size > 0, `${path.relative(siteDirectory, archivedPdf)} must be non-empty`);
-  }
+test("PVHAC documents are linked in Other Documents on Community Resources", async () => {
   await assert.rejects(access(path.join(siteDirectory, "out", "pvhac", "index.html")));
-  const publicDocumentFiles = await filesUnder(path.join(siteDirectory, "out", "documents"));
-  assert.ok(publicDocumentFiles.every((file) => {
-    const relativePath = path.relative(path.join(siteDirectory, "out", "documents"), file).toLocaleLowerCase();
-    return !relativePath.includes("pine valley heritage center") && !relativePath.split(path.sep).some((segment) => segment.startsWith("pvhac"));
-  }), "PVHAC files should not be included in public documents");
+  const { html } = await page("/community-resources");
+  const hrefs = links(html);
+  assert.match(html, /id="other-documents"/);
+  assert.ok(hrefs.some((href) => href.startsWith("/documents/PVHAC%20Meeting%20Minutes/")));
+  assert.ok(hrefs.includes("/documents/Pine%20Valley%20Heritage%20Center/Pine%20Valley%20Community%20General%20Plan.pdf"));
 });
 
 test("PVSSD leadership, staff, and contact information are preserved", async () => {

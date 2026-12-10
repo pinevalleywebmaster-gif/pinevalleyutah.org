@@ -5,13 +5,6 @@ const siteOrigin = process.env.SITE_ORIGIN ?? "https://pinevalleyutah.org";
 const driveFolderId = process.env.GOOGLE_DRIVE_FOLDER_ID ?? "13cYAubJBTUmxaBG4ED8RuQMQvNW9cBHF";
 const driveView = (folderId) => `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(folderId)}`;
 
-// These Drive folders are intentionally withheld by scripts/export_drive_pdfs.py.
-// Keep this list in sync if the site owner requests additional exclusions.
-const excludedFolderNames = [
-  "Pine Valley Heritage Center",
-  "PVHAC Meeting Minutes",
-];
-
 const supportedExtensions = new Set([".pdf", ".doc", ".docx", ".dot", ".dotx", ".rtf", ".odt", ".png", ".jpg", ".jpeg", ".gif", ".tif", ".tiff", ".bmp", ".webp"]);
 const imageExtensions = new Set([".png", ".jpg", ".jpeg", ".gif", ".tif", ".tiff", ".bmp", ".webp"]);
 const safeName = (name) => name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "-").replace(/[ .]+$/g, "").trim() || "untitled";
@@ -40,7 +33,7 @@ async function checkLiveUrl(url) {
   throw lastError;
 }
 
-async function readDriveFolder(folderId, pathParts, inheritedExcluded = false) {
+async function readDriveFolder(folderId, pathParts) {
   const html = await fetchText(driveView(folderId));
   const entries = [...html.matchAll(/<div class="flip-entry" id="entry-([^\"]+)"[\s\S]*?<div class="flip-entry-title">([\s\S]*?)<\/div>[\s\S]*?<\/div>\s*<div class="flip-entry-last-modified">/g)];
   const documents = [];
@@ -53,15 +46,10 @@ async function readDriveFolder(folderId, pathParts, inheritedExcluded = false) {
     const nextEntry = html.indexOf('<div class="flip-entry"', entryStart + 1);
     const markup = html.slice(entryStart, nextEntry === -1 ? undefined : nextEntry);
     const isFolder = /aria-label="Folder"/.test(markup);
-    const excluded = inheritedExcluded || excludedFolderNames.some((excludedName) =>
-      excludedName.toLocaleLowerCase() === name.toLocaleLowerCase()
-      || (excludedName === "PVHAC Meeting Minutes" && name.toLocaleLowerCase().startsWith("pvhac")));
-
     if (isFolder) {
-      if (!excluded) documents.push(...await readDriveFolder(id, [...pathParts, name], false));
+      documents.push(...await readDriveFolder(id, [...pathParts, name]));
       continue;
     }
-    if (excluded) continue;
 
     const extension = name.match(/\.[^.]+$/)?.[0]?.toLocaleLowerCase() ?? "";
     if (!supportedExtensions.has(extension)) continue;

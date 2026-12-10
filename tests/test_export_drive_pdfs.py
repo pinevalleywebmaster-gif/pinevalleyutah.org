@@ -149,21 +149,19 @@ class ExportDrivePdfsTests(unittest.TestCase):
                 self.assertEqual(download.call_args.args[2].name, f"Workspace item {index}.pdf")
                 self.assertEqual(manifest[0]["relativePath"], f"Workspace item {index}.pdf")
 
-    def test_excluded_folders_are_not_traversed(self):
+    def test_heritage_center_folder_is_traversed(self):
         drive = {
             "root": [
-                {"id": "excluded", "name": "Pine Valley Heritage Center", "mimeType": exporter.FOLDER_MIME},
-                {"id": "kept", "name": "Public Folder", "mimeType": exporter.FOLDER_MIME},
+                {"id": "heritage", "name": "Pine Valley Heritage Center", "mimeType": exporter.FOLDER_MIME},
             ],
-            "excluded": [{"id": "private", "name": "Private.pdf", "mimeType": "application/pdf"}],
-            "kept": [],
+            "heritage": [],
         }
         service = FakeService(drive)
         with tempfile.TemporaryDirectory(dir=TEMP_ROOT) as tmp:
             exporter.walk(service, Path(tmp), "root", Path(), set(), [])
 
-        self.assertEqual(service._files.parent_id, "kept")
-        self.assertFalse((Path(tmp) / "Pine Valley Heritage Center").exists())
+            self.assertTrue((Path(tmp) / "Pine Valley Heritage Center").is_dir())
+        self.assertEqual(service._files.parent_id, "heritage")
 
     def test_event_folder_creation_time_is_added_to_each_exported_document(self):
         created_time = "2026-01-02T03:04:05.000Z"

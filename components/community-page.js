@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { communityBuckets, resourceLinks } from "../data/community-content";
 import { featuredDocuments, topicDocuments as registeredTopicDocuments, topicFolders } from "../data/documents";
-import { getDocuments, groupDocumentsByDriveFolder, mergeDocuments } from "../lib/documents";
+import { getDocuments, getOtherDocuments, groupDocumentsByDriveFolder, mergeDocuments } from "../lib/documents";
 import { DocumentList } from "./document-list";
 import { PageIntro } from "./page-intro";
 import { ResourceList } from "./resource-list";
@@ -122,7 +122,22 @@ function CommunityResources() {
   );
 }
 
+function OtherDocuments() {
+  const flyers = getCommunityEvents().flatMap((event) => event.flyers);
+  const documents = groupDocumentsByDriveFolder(getOtherDocuments(flyers));
+  if (!documents.length) return null;
+
+  return (
+    <section id="other-documents" className="detail-section">
+      <h2>Other Documents</h2>
+      <DocumentList documents={documents} />
+    </section>
+  );
+}
+
 function CommunityWatchDetails() {
+  const policy = getDocuments(topicFolders.pvlad)
+    .find((document) => document.relativePath.endsWith("/Community Watch - Public.pdf"));
   return (
     <>
       <section className="detail-section">
@@ -164,13 +179,15 @@ function CommunityWatchDetails() {
           <li>Block 4: GMRS channel 18, 462.6250 MHz</li>
         </ul>
         <p>Medical or safety emergencies: <a href="tel:911">911</a>. Sheriff dispatch non-emergency: <a href="tel:+14356345730">435-634-5730</a>.</p>
-        <p><a href="/documents/PVLAD%20Policies%20and%20Procedures/Community%20Watch%20-%20Public.pdf">Read the PVLAD Community Watch policy (PDF)</a></p>
+        {policy && <p><a href={policy.href}>Read the PVLAD Community Watch policy (PDF)</a></p>}
       </section>
     </>
   );
 }
 
 function OverlayZoneDetails() {
+  const ordinance = getDocuments(topicFolders["overlay-zone"])
+    .find((document) => document.relativePath.split("/").at(-1) === "Final Overlay Ordinance July 2022.pdf");
   return (
     <>
       <section className="detail-section">
@@ -189,7 +206,7 @@ function OverlayZoneDetails() {
         <p>Applicants must complete a <a href="https://drive.google.com/drive/u/0/folders/170MXN4YzhWN2e4QS-kPnzq7dY_UMtVkb?ths=true">Project Information Sheet</a> and a site plan at least 48 hours before the public meeting. In-person attendance is encouraged so questions can be answered; phone or Zoom attendance is also available if needed.</p>
         <p><a href="https://drive.google.com/drive/u/0/folders/170MXN4YzhWN2e4QS-kPnzq7dY_UMtVkb?ths=true">View the Pine Valley Overlay Zone section of Washington County code</a>.</p>
         <p>New homes and additions also pay a one-time impact fee to the Pine Valley Fire Department. <a href="https://drive.google.com/drive/u/0/folders/170MXN4YzhWN2e4QS-kPnzq7dY_UMtVkb?ths=true">Find impact fee information and resources</a>. New residents may also find general information in the same resource folder.</p>
-        <p><a href="/documents/Other%20Public%20Documents/Final%20Overlay%20Ordinance%20July%202022.pdf">Download the adopted Overlay Zone ordinance (PDF)</a></p>
+        {ordinance && <p><a href={ordinance.href}>Download the adopted Overlay Zone ordinance (PDF)</a></p>}
       </section>
     </>
   );
@@ -256,7 +273,7 @@ export function CommunityPage({ bucket }) {
           {bucket === "community-watch" && <CommunityWatchDetails />}
           {bucket === "overlay-zone" && <OverlayZoneDetails />}
           {bucket === "pvlad" && <PvladDetails />}
-          {bucket === "community-resources" && <CommunityResources />}
+          {bucket === "community-resources" && <><CommunityResources /><OtherDocuments /></>}
           {bucket === "community-events"
             ? <CommunityEventsSection />
             : <CommunityDocuments bucket={bucket} documents={documents} />}

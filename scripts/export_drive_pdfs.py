@@ -16,6 +16,7 @@ from pathlib import Path
 
 ROOT_FOLDER_ID = os.environ.get("GOOGLE_DRIVE_FOLDER_ID", "13cYAubJBTUmxaBG4ED8RuQMQvNW9cBHF")
 OUTPUT_ROOT = Path("public/documents")
+HERITAGE_ARCHIVE = Path("archive/pvhac-documents")
 SCOPES = ["https://www.googleapis.com/auth/drive.readonly"]
 GOOGLE_EXPORTS = {
     "application/vnd.google-apps.document": ("application/pdf", ".pdf"),
@@ -175,8 +176,6 @@ def walk(service, output_root: Path, folder_id: str, relative_dir: Path, seen_pa
     for item in children:
         name = safe_name(item["name"])
         if item["mimeType"] == FOLDER_MIME:
-            if name.casefold() == "pine valley heritage center" or name.casefold().startswith("pvhac"):
-                continue
             child_dir = relative_dir / name
             (output_root / child_dir).mkdir(parents=True, exist_ok=True)
             child_event_added_time = item.get("createdTime") if relative_dir.name.casefold() == "community events" else event_added_time
@@ -252,6 +251,12 @@ def main():
         seen_paths: set[Path] = set()
         manifest: list[dict] = []
         walk(service, staged_root, ROOT_FOLDER_ID, Path(), seen_paths, manifest)
+        for folder in ("Pine Valley Heritage Center", "PVHAC Meeting Minutes"):
+            for archived_pdf in (HERITAGE_ARCHIVE / folder).rglob("*.pdf"):
+                destination = staged_root / archived_pdf.relative_to(HERITAGE_ARCHIVE)
+                if not destination.exists():
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(archived_pdf, destination)
         generate_community_flyer_previews(staged_root)
         (staged_root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
         (staged_root / "README.md").write_text(
