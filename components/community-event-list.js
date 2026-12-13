@@ -31,7 +31,7 @@ function CommunityEventCard({ event }) {
           <div className="community-event-downloads">
             {event.flyers.map((flyer) => (
               <a
-                className="document-preview-download"
+                className="community-event-download"
                 key={flyer.href}
                 href={flyer.href}
                 download

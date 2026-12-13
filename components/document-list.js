@@ -1,5 +1,4 @@
 import { DocumentFolder } from "./document-folder";
-import { DocumentPreview } from "./document-preview";
 import { DownloadItem } from "./download-item";
 
 function getFolderSegments(document) {
@@ -63,18 +62,8 @@ function FolderContents({ folder }) {
   );
 }
 
-export function DocumentList({ documents, preview = false }) {
+export function DocumentList({ documents }) {
   if (!documents?.length) return null;
-
-  if (preview) {
-    return (
-      <div className="document-preview-grid">
-        {documents.map((document) => (
-          <DocumentPreview key={document.href} document={document} />
-        ))}
-      </div>
-    );
-  }
 
   const rootFolder = buildFolderTree(documents);
   addDocumentCounts(rootFolder);

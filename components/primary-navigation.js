@@ -2,12 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { navigation } from "../data/site-content";
-
-const homeLink = navigation.find((item) => item.href === "/");
-const sectionLinks = navigation.filter((item) => item.href !== "/");
-
-export function PrimaryNavigation() {
+export function PrimaryNavigation({ links }) {
+  const [homeLink, ...sectionLinks] = links;
   const [isOpen, setIsOpen] = useState(false);
 
   return (

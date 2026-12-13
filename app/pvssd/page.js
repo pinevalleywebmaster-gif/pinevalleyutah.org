@@ -1,11 +1,24 @@
+import { ContactList } from "../../components/contact-list";
 import Link from "next/link";
-import { DocumentList } from "../../components/document-list";
+import { DocumentSection } from "../../components/document-section";
 import { PageIntro } from "../../components/page-intro";
-import { meetings } from "../../data/site-content";
-import { topicDocuments as registeredDocuments, topicFolders } from "../../data/documents";
+import { fraudReportUrl } from "../site-content";
+import { topicFolders } from "../../data/documents";
 import { getDocuments, groupDocumentsByDriveFolder } from "../../lib/documents";
 
 export const metadata = { title: "Pine Valley Special Service District" };
+
+const treasurer = { name: "Teri Forbes", phone: "435-231-4820", email: "teri.forbes@pinevalleyutah.org" };
+const contacts = [
+  { label: "Robert Dalley, Chair", phone: "801-231-5321", email: "bob.dalley@pinevalleyutah.org" },
+  { label: "Emily Neilson, Vice Chair", phone: "702-249-1726", email: "emily.neilson@pinevalleyutah.org" },
+  { label: "Allen Cannon", phone: "949-322-9558", email: "allen.cannon@pinevalleyutah.org" },
+  { label: "Steve Shakespeare", phone: "435-680-5800", email: "steve.shakespeare@pinevalleyutah.org" },
+  { label: "Mark Owens", phone: "435-703-5363", email: "mark.owens@pinevalleyutah.org" },
+  { ...treasurer, label: `Treasurer: ${treasurer.name}` },
+  { label: "Clerk: Rick Peetz", phone: "702-748-6058", email: "rick.peetz@pinevalleyutah.org" },
+  { label: "Fire Chief: Robert Hardy", phone: "435-632-6764", email: "robert.hardy@pinevalleyutah.org" },
+];
 
 function PublicMeetings() {
   return (
@@ -15,8 +28,8 @@ function PublicMeetings() {
         <h2>Public meetings</h2>
       </div>
       <div>
-        <p>{meetings.district}</p>
-        <p>{meetings.access}</p>
+        <p>PVSSD meetings are held on the second Wednesday of each month at 7:00 pm, or immediately following the PVLAD meeting that begins at 6:00 pm. Meetings are held at the Pine Valley Fire Station, 680 East Main Street. The public is welcome in person or electronically.</p>
+        <p>PVSSD meetings are open to the public. Please feel free to attend and share your thoughts on the subjects under discussion.</p>
       </div>
     </section>
   );
@@ -31,8 +44,8 @@ function DistrictHelp() {
           Contact the district treasurer for current impact fee, annual
           assessment, and payment instructions.
         </p>
-        <a href="mailto:teri.forbes@pinevalleyutah.org">
-          Contact Teri Forbes, Treasurer →
+        <a href={`mailto:${treasurer.email}`}>
+          Contact {treasurer.name}, Treasurer →
         </a>
       </div>
       <div>
@@ -48,10 +61,7 @@ function DistrictHelp() {
 }
 
 export default function PvssdPage() {
-  const documents = [
-    ...groupDocumentsByDriveFolder(getDocuments(topicFolders.pvssd)),
-    ...registeredDocuments.pvssd,
-  ];
+  const documents = groupDocumentsByDriveFolder(getDocuments(topicFolders.pvssd));
 
   return (
     <>
@@ -84,22 +94,13 @@ export default function PvssdPage() {
       <PublicMeetings />
       <section className="detail-section">
         <h2>Current board and district contacts</h2>
-        <ul>
-          <li>Robert Dalley, Chair — 801-231-5321 · <a href="mailto:bob.dalley@pinevalleyutah.org">bob.dalley@pinevalleyutah.org</a></li>
-          <li>Emily Neilson, Vice Chair — 702-249-1726 · <a href="mailto:emily.neilson@pinevalleyutah.org">emily.neilson@pinevalleyutah.org</a></li>
-          <li>Allen Cannon — 949-322-9558 · <a href="mailto:allen.cannon@pinevalleyutah.org">allen.cannon@pinevalleyutah.org</a></li>
-          <li>Steve Shakespeare — 435-680-5800 · <a href="mailto:steve.shakespeare@pinevalleyutah.org">steve.shakespeare@pinevalleyutah.org</a></li>
-          <li>Mark Owens — 435-703-5363 · <a href="mailto:mark.owens@pinevalleyutah.org">mark.owens@pinevalleyutah.org</a></li>
-          <li>Treasurer: Teri Forbes — 435-231-4820 · <a href="mailto:teri.forbes@pinevalleyutah.org">teri.forbes@pinevalleyutah.org</a></li>
-          <li>Clerk: Rick Peetz — 702-748-6058 · <a href="mailto:rick.peetz@pinevalleyutah.org">rick.peetz@pinevalleyutah.org</a></li>
-          <li>Fire Chief: Robert Hardy — 435-632-6764 · <a href="mailto:robert.hardy@pinevalleyutah.org">robert.hardy@pinevalleyutah.org</a></li>
-        </ul>
+        <ContactList contacts={contacts} />
         <p>PVSSD board members are appointed by the Washington County Commission for four-year terms. Members must be U.S. citizens and registered voters whose primary residence is within the Pine Valley boundaries. Board members are not compensated. For information about serving, contact the <a href="tel:+14353017000">Washington County Commission at 435-301-7000</a>.</p>
       </section>
       <section className="detail-section">
         <h2>Fire Department funding</h2>
         <p>The Fire Department is funded through annual assessment fees and one-time impact fees.</p>
-        <p><a href="https://www.washco.utah.gov/departments/auditor/report-fraud-waste-abuse/">Report fraud, waste, or abuse to Washington County</a>.</p>
+        <p><a href={fraudReportUrl}>Report fraud, waste, or abuse to Washington County</a>.</p>
         <h3>Annual assessment fee</h3>
         <ul>
           <li>Residential homes: $250 per year</li>
@@ -114,13 +115,9 @@ export default function PvssdPage() {
           <li>Additions and outbuildings over 200 square feet: $1 per square foot</li>
         </ul>
       </section>
-      {documents.length > 0 && (
-        <section className="detail-section">
-          <h2>PVSSD public documents</h2>
-          <p>Browse district records, agendas, minutes, policies, and budget materials. The Fire Department budget is considered during public hearings in November and December.</p>
-          <DocumentList documents={documents} />
-        </section>
-      )}
+      <DocumentSection title="PVSSD public documents" documents={documents}>
+        <p>Browse district records, agendas, minutes, policies, and budget materials. The Fire Department budget is considered during public hearings in November and December.</p>
+      </DocumentSection>
       <DistrictHelp />
     </>
   );

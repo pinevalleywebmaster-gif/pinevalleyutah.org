@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { communityBuckets, resourceLinks } from "../data/community-content.js";
+import { communityBuckets, resourceLinks } from "../app/site-content.js";
 import { getCommunityEvents } from "../lib/community-events.js";
 
 const testsDirectory = path.dirname(fileURLToPath(import.meta.url));

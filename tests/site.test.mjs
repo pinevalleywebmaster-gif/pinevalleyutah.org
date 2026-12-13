@@ -16,6 +16,7 @@ const fixedPages = [
   "fire-department/index.html",
   "pvlad/index.html",
   "overlay-zone/index.html",
+  "community-resources/index.html",
 ];
 const eventPhotoPages = getCommunityEvents().map(({ slug }) => `community-events/${slug}/photos/index.html`);
 const pages = [
@@ -39,6 +40,52 @@ test("all referenced public assets exist", async () => {
       await assert.doesNotReject(access(path.join(outputDirectory, reference)), `${file} references missing asset: ${reference}`);
     }
   }
+});
+
+const internalOrigin = "https://pinevalleyutah.org";
+
+function exportedFile(url) {
+  const pathname = decodeURIComponent(url.pathname);
+  return path.join(outputDirectory, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
+}
+
+async function checkInternalDestination(href, source) {
+  const url = new URL(href, new URL(source, internalOrigin));
+  const destination = exportedFile(url);
+  assert.ok((await stat(destination)).isFile(), `${source} links to ${href}`);
+  if (url.hash) {
+    const html = await readFile(destination, "utf8");
+    const ids = [...html.matchAll(/<[^>]+\sid="([^"]+)"/g)].map(([, id]) => id);
+    assert.ok(ids.includes(decodeURIComponent(url.hash.slice(1))), `${source} links to missing anchor ${href}`);
+  }
+}
+
+test("internal page links, section anchors, and direct document links resolve in the export", async () => {
+  for (const file of pages) {
+    const html = (await readFile(path.join(outputDirectory, file), "utf8"))
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+    const hrefs = new Set([...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/gi)].map(([, href]) =>
+      href.replaceAll("&amp;", "&")));
+    for (const href of hrefs) {
+      const url = new URL(href, new URL(file, internalOrigin));
+      if (url.origin !== internalOrigin) continue;
+      await assert.doesNotReject(() => checkInternalDestination(href, file), `${file} links to ${href}`);
+    }
+  }
+});
+
+test("legacy document URLs lead to the Other Documents section", async () => {
+  const redirects = await readFile(path.join(outputDirectory, "_redirects"), "utf8");
+  const rules = redirects.trim().split(/\r?\n/).map((line) => line.split(/\s+/));
+  const destination = "/community-resources/#other-documents";
+
+  for (const source of ["/public-documents.html", "/public-documents/"]) {
+    assert.deepEqual(rules.find(([from]) => from === source), [source, destination, "301"]);
+  }
+
+  const fallback = await readFile(path.join(outputDirectory, "public-documents.html"), "utf8");
+  assert.equal(fallback.match(/http-equiv="refresh" content="0;url=([^"]+)"/i)?.[1], destination);
+  await checkInternalDestination(destination, "/public-documents.html");
 });
 
 test("every rendered document download across topic sections resolves to a real PDF", async (context) => {
