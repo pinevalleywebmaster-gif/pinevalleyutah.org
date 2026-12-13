@@ -161,7 +161,7 @@ function CommunityWatchDetails() {
         <p>Pine Valley is divided into four blocks, each with block captains who are a first contact in their area when there is a problem or emergency.</p>
         <ul>
           <li>Block 1: Tom Nielsen, 760-415-2063; Bob Bailey, 435-599-2360 (<a href="https://drive.google.com/file/d/1gWKAAPPIv6NkUdxoBHF3x92KlxjWzhHD/view?usp=sharing">Block 1 map</a>)</li>
-          <li>Block 2: Brad Esposito, 702-830-2662; Renee Stucki, 435-668-5432 (<a href="https://drive.google.com/file/d/1ccRE4Z3u-HnZfgxqNiPLoqp_LVyPt_f0/view?usp=sharing">Block 2 map</a>)</li>
+          <li>Block 2: Brad Esposito, 702-830-2662; Mike Stucki, 435-668-5453 (<a href="https://drive.google.com/file/d/1ccRE4Z3u-HnZfgxqNiPLoqp_LVyPt_f0/view?usp=sharing">Block 2 map</a>)</li>
           <li>Block 3: Earl Snow, 435-862-7161; Allen Cannon, 949-322-9558 (<a href="https://drive.google.com/file/d/1sefxe_MduYOYXUhizbLQoWLckjDfdWOO/view?usp=sharing">Block 3 map</a>)</li>
           <li>Block 4: Layne Christensen, 435-669-4423; Scott Cragun, 435-619-0960 (<a href="https://drive.google.com/file/d/1XdZ9sgkixcsAgOFWXtqsJnzXfDPbSyzH/view?usp=sharing">Block 4 map</a>)</li>
         </ul>
